@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卢雅舒 · 水彩治愈个人主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "思源宋体", serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #f0f8ff, #e6f7ff);
+            overflow-x: hidden;
+            color: #203a57;
+            position: relative;
+        }
+
+        /* 全局水彩水印底纹 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-color: rgba(99, 184, 255, 0.05);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 花瓣飘落动画 */
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-5vh) rotate(0deg) translateX(0);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg) translateX(60px);
+                opacity: 0;
+            }
+        }
+        .fall-petal {
+            position: fixed;
+            pointer-events: none;
+            z-index: 2;
+            border-radius: 50% 40% 50% 40%;
+            animation: petalFall linear infinite;
+        }
+
+        /* 水滴涟漪动画 */
+        @keyframes waterRipple {
+            0% {
+                transform: scale(0.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(2.2);
+                opacity: 0;
+            }
+        }
+        .ripple {
+            position: absolute;
+            border: 2px solid #63b8ff;
+            border-radius: 50%;
+            animation: waterRipple 3s ease-out infinite;
+            pointer-events: none;
+        }
+
+        /* 种子摇摆生长动画 */
+        @keyframes seedSway {
+            0%,100% {transform: rotate(-6deg);}
+            50% {transform: rotate(6deg);}
+        }
+        .seed-swing {
+            animation: seedSway 3.5s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* 花朵微风摆动 */
+        @keyframes flowerBreeze {
+            0%,100% {transform: skewX(-2deg) rotate(-2deg);}
+            50% {transform: skewX(2deg) rotate(2deg);}
+        }
+        .flower-float {
+            animation: flowerBreeze 4s ease-in-out infinite;
+        }
+
+        /* 导航栏 */
+        header nav {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: linear-gradient(90deg, rgba(36,120,194,0.85), rgba(64,162,232,0.85), rgba(36,120,194,0.85));
+            backdrop-filter: blur(10px);
+            padding: 20px 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 25px rgba(40,130,200,0.3);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav-name {
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.7);
+            transition: all 0.4s;
+        }
+        .nav-name:hover {
+            text-shadow: 0 0 20px #fff, 0 0 30px #87ceeb;
+            transform: scale(1.06);
+        }
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 16px;
+            padding: 9px 16px;
+            border-radius: 25px;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.35s;
+        }
+        .nav-links a::before {
+            content: "";
+            position: absolute;
+            left: -100%;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.22);
+            transition: left 0.4s ease;
+            border-radius: 25px;
+        }
+        .nav-links a:hover::before {
+            left: 0;
+        }
+        .nav-links a:hover {
+            box-shadow: 0 0 15px rgba(255,255,255,0.4);
+        }
+
+        /* 顶部水彩横幅 */
+        .hero-watercolor {
+            width: 100%;
+            height: 540px;
+            background: linear-gradient(135deg,#87ceeb,#40a2e8,#2478c2);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse, rgba(0,40,90,0.25), rgba(0,20,60,0.4));
+        }
+        .hero-deco-flower {
+            position: absolute;
+            bottom: 30px;
+            left: 40px;
+            width: 240px;
+            opacity: 0.9;
+            background:#ffb8d0;
+            border-radius:12px;
+        }
+        .hero-text {
+            z-index: 3;
+            text-align: center;
+            color: white;
+            animation: fadeFloat 1.5s ease-out;
+        }
+        @keyframes fadeFloat {
+            from {opacity:0; transform: translateY(50px);}
+            to {opacity:1; transform: translateY(0);}
+        }
+        .hero-text h1 {
+            font-size: 60px;
+            margin-bottom: 18px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            letter-spacing: 5px;
+        }
+        .hero-text p {
+            font-size: 23px;
+            max-width: 750px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+            line-height: 1.9;
+        }
+
+        /* 通用容器 */
+        .container {
+            max-width: 1350px;
+            margin: 0 auto;
+            padding: 70px 35px;
+        }
+        .section-heading {
+            text-align: center;
+            font-size: 38px;
+            color: #1a508b;
+            margin-bottom: 55px;
+            position: relative;
+        }
+        .section-heading::after {
+            content: "";
+            width: 140px;
+            height: 5px;
+            background: linear-gradient(90deg, #63b8ff, #ff96b9, #4cd964);
+            border-radius: 3px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: -14px;
+        }
+
+        /* 自我介绍板块 */
+        .about-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 55px;
+            align-items: center;
+        }
+        .blue-water-circle {
+            width: 440px;
+            height:440px;
+            background: radial-gradient(circle,#40a2e8,#1f5899);
+            border-radius:50%;
+            filter: drop-shadow(0 10px 25px rgba(20,85,160,0.35));
+            transition: all 0.6s ease;
+        }
+        .blue-water-circle:hover {
+            transform: rotate(10deg) scale(1.08);
+            filter: drop-shadow(0 15px 35px rgba(20,85,160,0.5));
+        }
+        .about-content h3 {
+            font-size: 30px;
+            color: #2368b0;
+            margin-bottom: 22px;
+            border-left: 7px solid #50a8f0;
+            padding-left: 16px;
+        }
+        .about-content p {
+            font-size: 18px;
+            line-height: 1.9;
+            margin-bottom: 16px;
+            color: #2d4763;
+        }
+        .tag-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 28px;
+        }
+        .tag {
+            padding: 8px 20px;
+            border-radius: 35px;
+            font-size: 15px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transition: all 0.35s ease;
+            cursor: default;
+        }
+        .tag:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+        }
+        .tag-book {background: linear-gradient(135deg, #9370db, #7b61ff);}
+        .tag-plant {background: linear-gradient(135deg, #38c172, #27a05c);}
+        .tag-game {background: linear-gradient(135deg, #ff79a7, #e84a7c);}
+        .tag-code {background: linear-gradient(135deg, #4299e1, #2b7cd3);}
+
+        /* 爱好水彩区块（波浪裁切背景） */
+        .hobby-section {
+            background: linear-gradient(180deg, #e6f4ff, #f0fbff);
+            margin: 80px 0;
+            padding: 80px 0;
+            clip-path: polygon(0 0, 100% 6%, 100% 100%, 0 94%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hobby-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 40px;
+        }
+        .hobby-card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(6px);
+            border-radius: 22px;
+            padding: 35px;
+            box-shadow: 0 8px 26px rgba(30,100,170,0.16);
+            border: 1px solid rgba(100,180,255,0.2);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+        .hobby-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg,#63b8ff,#ff96b9,#4cd964);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+        .hobby-card:hover::before {transform: scaleX(1);}
+        .hobby-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 15px 40px rgba(30,100,170,0.26);
+        }
+        .hobby-card h4 {
+            font-size: 24px;
+            color: #1f5996;
+            margin-bottom: 18px;
+        }
+        .hobby-card p {
+            line-height: 1.85;
+            color: #3a5572;
+            font-size: 17px;
+        }
+
+        /* 学习进度水彩进度条 */
+        .study-progress {
+            margin: 70px 0;
+        }
+        .progress-container {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 17px;
+            color: #1d4f80;
+            margin: 14px 0 8px;
+            font-weight: 500;
+        }
+        .progress-bg {
+            height: 26px;
+            background: rgba(100,180,255,0.18);
+            border-radius: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(100,180,255,0.3);
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 30px;
+            background: linear-gradient(90deg, #63b8ff, #7b61ff, #ff87b2);
+            transition: width 1.8s cubic-bezier(0.2,0.8,0.2,1);
+        }
+
+        /* 底部页脚 */
+        footer {
+            background: linear-gradient(180deg, #205899, #12355b);
+            color: #e0f0ff;
+            text-align: center;
+            padding: 45px 0;
+            margin-top: 90px;
+            border-top: 2px solid rgba(255,255,255,0.15);
+        }
+        footer h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        footer p {
+            opacity: 0.88;
+            font-size: 16px;
+        }
+
+        /* 平滑滚动 */
+        html {scroll-behavior: smooth;}
+    </style>
+</head>
+<body>
+    <!-- 花瓣飘落生成 -->
+    <script>
+        function createPetal() {
+            const petal = document.createElement("div");
+            petal.classList.add("fall-petal");
+            const size = Math.random() * 14 + 7;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+            petal.style.left = `${Math.random() * 100}vw`;
+            const colorSet = ["#ffb6c1", "#ffc0cb", "#ffd1dc", "#b8e4ff"];
+            petal.style.background = colorSet[Math.floor(Math.random() * colorSet.length)];
+            petal.style.opacity = Math.random() * 0.55 + 0.45;
+            const dur = Math.random() * 9 + 7;
+            petal.style.animationDuration = `${dur}s`;
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), dur * 1000);
+        }
+        setInterval(createPetal, 300);
+
+        /* 点击产生水波纹特效 */
+        document.addEventListener("click", (e) => {
+            const ripple = document.createElement("div");
+            ripple.classList.add("ripple");
+            ripple.style.width = "30px";
+            ripple.style.height = "30px";
+            ripple.style.left = `${e.clientX - 15}px`;
+            ripple.style.top = `${e.clientY - 15}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 3000);
+        });
+    </script>
+
+    <!-- 导航栏 -->
+    <header>
+        <nav>
+            <div class="nav-name">卢雅舒 · 水彩个人主页</div>
+            <div class="nav-links">
+                <a href="#about">关于我</a>
+                <a href="#hobby">兴趣爱好</a>
+                <a href="#learn">网页学习</a>
+                <a href="#footer">页脚寄语</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 水彩海景头部横幅 -->
+    <section class="hero-watercolor">
+        <div class="hero-overlay"></div>
+        <div class="hero-deco-flower flower-float"></div>
+        <div class="hero-text">
+            <h1>欢迎来到雅舒的水彩小世界</h1>
+            <p>书香为伴 · 花草共生 · 游戏寻梦 · 代码筑梦｜枫原万叶与温迪的自由浪漫爱好者，前端萌新持续成长中</p>
+        </div>
+    </section>
+
+    <!-- 个人介绍 -->
+    <section class="container" id="about">
+        <h2 class="section-heading">个人简介</h2>
+        <div class="about-wrap">
+            <div>
+                <div class="blue-water-circle seed-swing"></div>
+            </div>
+            <div class="about-content">
+                <h3>你好，我是卢雅舒</h3>
+                <p>偏爱水彩柔和晕染画风的温柔创作者，性格安静松弛，向往如风般自由的生活态度，如同蒙德自由城邦里随性洒脱的风之使者。日常沉醉于文字、绿植、二次元幻想世界，同时从零起步学习网页前端开发，用水彩美学结合代码打造治愈系动态页面。</p>
+                <p>热爱自然生机，喜欢播种培育花草种子，见证嫩芽破土、花开绽放的全过程；钟情文字阅读，在书籍里沉淀内心；闲暇沉浸《原神》《绝区零》，倾心枫原万叶的洒脱诗意、温迪的自由浪漫，角色的美学设计也是我网页配色与构图的重要灵感来源。</p>
+                <p>现阶段主攻HTML、CSS动态页面制作，痴迷水彩晕染、花瓣、水流、种子生长类动态特效，希望把花草、水滴、手绘花卉元素融入网页，打造独一无二的国风水彩动态个人站点。</p>
+                <div class="tag-box">
+                    <span class="tag tag-book">读书爱好者</span>
+                    <span class="tag tag-plant">绿植种植·种子培育</span>
+                    <span class="tag tag-game">原神/绝区零玩家</span>
+                    <span class="tag tag-game">枫原万叶本命</span>
+                    <span class="tag tag-game">温迪厨</span>
+                    <span class="tag tag-code">前端网页自学</span>
+                    <span class="tag tag-plant">水彩手绘美学</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 兴趣爱好板块 -->
+    <section class="hobby-section" id="hobby">
+        <div class="container">
+            <h2 class="section-heading">我的治愈系爱好</h2>
+            <div class="hobby-grid">
+                <div class="hobby-card">
+                    <h4>📖 静心阅读 · 文字沉淀</h4>
+                    <p>闲暇午后伴着盆栽绿植品读散文、治愈文学、国风小说，在文字里收获平和心境。书香搭配花草水汽，是最松弛的独处时光，从文艺作品里汲取温柔创作灵感，丰富审美底蕴。</p>
+                </div>
+                <div class="hobby-card">
+                    <h4>🌱 播种种植 · 种子生长</h4>
+                    <p>热爱播种花种、培育多肉与开花盆栽，见证种子吸水萌芽、抽枝长叶、盛放花朵的完整过程。喜爱水汽氤氲的浇水时刻，将自然生机、花卉形态融入水彩绘画与网页装饰设计。</p>
+                </div>
+                <div class="hobby-card">
+                    <h4>🎮 二次元游戏漫游</h4>
+                    <p>常驻原神、绝区零开放世界，偏爱蒙德自由氛围，痴迷枫原万叶风雅洒脱、温迪随性自由的人设。游戏水彩风场景、柔和配色、花草布景，直接启发我的页面水彩晕染、花卉动态特效设计思路。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 网页学习进度 -->
+    <section class="container study-progress" id="learn">
+        <h2 class="section-heading">动态网页学习成长进度</h2>
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>HTML基础结构搭建</span>
+                <span>92%</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" style="width:92%"></div>
+            </div>
+
+            <div class="progress-label">
+                <span>CSS水彩动画、花瓣/水滴特效</span>
+                <span>70%</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" style="width:70%"></div>
+            </div>
+
+            <div class="progress-label">
+                <span>响应式适配与水彩风格排版</span>
+                <span>55%</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" style="width:55%"></div>
+            </div>
+
+            <div class="progress-label">
+                <span>JS进阶交互（涟漪、生长动画）</span>
+                <span>35%</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" style="width:35%"></div>
+            </div>
+            <p style="text-align:center;margin-top:24px;color:#1d4f80;font-size:17px;">以花、水、种子、水彩为核心设计语言，持续打磨动态视觉，打造氛围感专属主页</p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer id="footer">
+        <h3>卢雅舒原创水彩动态个人主页</h3>
+        <p>以花为笺，以水为墨，以代码为笔，奔赴自由温柔的理想小天地｜2026 独立创作</p>
+    </footer>
+</body>
+</html>
